@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Protected page</title>
+<style>
+  :root { --bg: #f4f4f4; --card: #fff; --ink: #2d3137; --ink2: #686c72; --line: #d9d9d6; --accent: #8c1eff; --err: #c0262d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121316; --card: #1d1f23; --ink: #eceef1; --ink2: #a3a7ad; --line: #3a3d43; --accent: #b77bff; --err: #ff7a7f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; padding: 32px 16px; }
+  form { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 12px; }
+  h1 { margin: 0; font-size: 20px; }
+  p { margin: 0; color: var(--ink2); }
+  input { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #err { color: var(--err); min-height: 1.45em; }
+</style>
+</head>
+<body>
+<form id="f" hidden>
+  <h1>This page is protected</h1>
+  <p>Enter the password to open it.</p>
+  <input id="pw" type="password" autocomplete="current-password" aria-label="Password" required autofocus>
+  <button id="go" type="submit">Open</button>
+  <p id="err" role="alert"></p>
+</form>
+<script type="application/json" id="data">{"iter":600000,"salt":"rxrTYcTuQ1TLycaN66pnYw==","iv":"HPSa337iOCcHcXOV","ct":"VduJjRzhoNxwalxY9Jz7jeIZN/01ptcv6SBfLp3/RXhaFYgAc6yrUwJRWdQXocyyryr4gwael8chOJ68IaCbbZmm/+9dTduFJuPx1IQ7Leoxibx2RE9y/jOCMWUMJ07C88CVu67mrtGEEEszAjV/Hp1Yugzkv2xzaHuv7k48MG5Vi16r0a2SfGDXKhA0ab3SPa63ZVpGBX4CHuaUZ15LyjaMgs4Pr/Vx3S7todRqt1xU+PFCtQW2mNxe3dEm4gwhYW8dPzmQ6WSWWAi1wLCqvXyrW4OBlTqAXAsQn0JwI5NgoliuSWTXJ64CI4OQN3dFzMyjCEsskturVbg9L0Hb+GbWJCvAS1s+ZwS/bspeDXHnUaOGu0VKfKu/8U9VNsTSzxzp2XjVKJ6KcyFj+lDQ3I7UW1cvyWRUZGd7zlDaVe4we5RKHRJ6opRw7RfZjzVNuF8+ocLVbXFkJfNQJwmR6nQAM7dr36ohtXEEnrIrWeXjE9EgtXgvB9jTMRiSjLNS5K+gZtjHIsPdWPVUZtbLesbHCymvme9DKKrV3IQ4qEJpqh/xtgWG9r75Zw5V8CkFtFcr7KSuszqqn5Kyj7a2Uy657sabJ9uDQHocwwlrWMRABaQyW+HNsuEoj8OjeVMAXM6dV7aCESL4+QOhUl0rtPix2D3hel0ZmjI9G6IM2OhUBBHxmKWjSBXg0nBorQ/hMO1k9y6Ey8X8aKKeVzlbRlH+8oU9ouGUH0QhhgLVvtLyDXRYfNmxNgWUBCgn0qYBFZpgkBa61wZnVSIDeg8RiPtPUl+OHYvB49wBVj0cSSvGhXM/ZqLyOQC6+3EPdMVOUmCgPdUT+wo9dvhKswkeW7EqWeZ5ozcNcK82kEra3JUoraah7nMp/2JnhKrhSODCE+8Vkj5MtvubKLaJ/VSkX+dNbPJ/GVdliQao50t55AmApu33PY4STE4fMd04YNydd3YtxWtBYQWABKFphaCh1x3u7w6ty52sykH845OfBwUQru9sZYC3iewwIP/ZJL169wKXs+JrSJJylMqKvdjP112JcqYQNF7mDDzpAwEw1JQl82PpTYcb+Kz88jtuOQJb/8Vj6YU8xM+cLHP+cUs9S1tUtvtgu+maXxaeqlALdKKo+AASpCL3nJg/JgouAw2PjL2wi+P8FtxduIbH"}</script>
+<script>
+(async () => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const KEY = "rh-proto-pw";
+  const store = { get() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } },
+                  set(v) { try { sessionStorage.setItem(KEY, v); } catch (e) {} } };
+
+  async function open(pw) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytes(D.salt), iterations: D.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(D.iv) }, key, bytes(D.ct));  // throws on a wrong password
+    const html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    store.set(pw);
+    document.open(); document.write(html); document.close();
+  }
+
+  const f = document.getElementById("f"), pw = document.getElementById("pw"), go = document.getElementById("go"), err = document.getElementById("err");
+  const saved = store.get();
+  if (saved) { try { await open(saved); return; } catch (e) {} }
+  f.hidden = false; pw.focus();
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault(); err.textContent = ""; go.disabled = true; go.textContent = "Opening…";
+    try { await open(pw.value); }
+    catch (e) { err.textContent = "Wrong password. Try again."; go.disabled = false; go.textContent = "Open"; pw.select(); }
+  });
+})();
+</script>
+</body>
+</html>
