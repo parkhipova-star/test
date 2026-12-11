@@ -17,10 +17,13 @@
   input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
   button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px; background: var(--accent); color: #fff; cursor: pointer; }
   button:disabled { opacity: .6; cursor: wait; }
+  form[hidden] { display: none; }
+  #ld { color: var(--ink2); }
   #err { color: var(--err); min-height: 1.45em; }
 </style>
 </head>
 <body>
+<p id="ld" role="status">Loading… This can take up to a minute.</p>
 <form id="f" hidden>
   <h1>This page is protected</h1>
   <p>Enter the password to open it.</p>
@@ -49,7 +52,7 @@
   const f = document.getElementById("f"), pw = document.getElementById("pw"), go = document.getElementById("go"), err = document.getElementById("err");
   const saved = store.get();
   if (saved) { try { await open(saved); return; } catch (e) {} }
-  f.hidden = false; pw.focus();
+  document.getElementById("ld").remove(); f.hidden = false; pw.focus();
   f.addEventListener("submit", async ev => {
     ev.preventDefault(); err.textContent = ""; go.disabled = true; go.textContent = "Opening…";
     try { await open(pw.value); }
